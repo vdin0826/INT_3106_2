@@ -1,0 +1,13 @@
+MODULE main
+VAR
+  phase : {idle, wait, grant, timeout};
+ASSIGN
+  init(phase) := idle;
+  next(phase) := case
+    phase = idle : {idle, wait};      -- ở nguyên hoặc nhận lệnh
+    phase = wait : {grant, timeout};  -- được cấp hoặc hết giờ
+    TRUE         : idle;              -- grant, timeout đều về idle
+  esac;
+
+LTLSPEC G (phase = wait -> F (phase = grant))
+LTLSPEC G (phase = wait -> F (phase = grant | phase = timeout))
