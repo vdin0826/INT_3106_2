@@ -1,0 +1,29 @@
+MODULE main
+VAR
+  use_a : boolean;
+  use_b : boolean;
+  turn  : {a, b};
+  
+ASSIGN
+  init(use_a) := FALSE;
+  init(use_b) := FALSE;
+  init(turn)  := a;
+
+  next(use_a) := case
+    !use_a & !use_b & turn = a : TRUE;
+    TRUE                       : FALSE;
+  esac;
+  next(use_b) := case
+    !use_a & !use_b & turn = b : TRUE;
+    TRUE                       : FALSE;
+  esac;
+
+  next(turn) := case
+    (use_a | use_b) & turn = a : b;
+    (use_a | use_b) & turn = b : a;
+    TRUE                       : turn;
+  esac;
+
+INVARSPEC !(use_a & use_b)
+LTLSPEC G F use_a
+LTLSPEC G F use_b
